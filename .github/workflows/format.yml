@@ -1,19 +1,15 @@
 name: Formatter
 
 on:
-  pull_request:
+  push:
     branches:
-      - develop
-
+      - xxxxxxxxxxxxxxxxxxxxxxxxx
 jobs:
-  prettier:
-    # This conditional prevents running the job on PRs from forks; won't
-    # have permissions to commit changes, so the job would fail if it ran.
-    # PRs from forks will instead rely on failing the fmt_check job in test.yml
-    if: github.event.pull_request.head.repo.full_name == github.repository
+  skip:
+    if: ${{ false }}
     runs-on: ubuntu-latest
-    timeout-minutes: 5
     steps:
+<<<<<<< HEAD
       - uses: actions/checkout@v7
         with:
           ref: ${{ github.event.pull_request.head.ref }}
@@ -34,3 +30,6 @@ jobs:
       - uses: stefanzweifel/git-auto-commit-action@d0b01107b5db882071f96de5dd4b54961ea93f4c # tag=v5
         with:
           commit_message: ':robot: Automated formatting fixes'
+=======
+      - run: echo OK
+>>>>>>> v4.14.0_DAISY

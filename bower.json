@@ -1,6 +1,10 @@
 {
   "name": "axe-core",
+<<<<<<< HEAD
   "version": "4.14.1",
+=======
+  "version": "4.14.0-canary.1",
+>>>>>>> v4.14.0_DAISY
   "deprecated": true,
   "contributors": [
     {

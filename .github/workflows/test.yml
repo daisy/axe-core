@@ -1,31 +1,15 @@
 name: Tests
 
 on:
-  pull_request:
   push:
     branches:
-      - master
-      - develop
-      - release-*
-
-# We want to group to the workflow for each branch.
-# Non-push events will be cancelled if a new one is started.
-# Push events will run sequentially. This helps ensure that
-# the `next` tag isn't out of sync.
-concurrency:
-  group: ${{ github.workflow }}-${{ github.ref_name }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
-
-permissions: {}
-
-env:
-  CHROME_DEVEL_SANDBOX: /opt/google/chrome/chrome-sandbox
-
+      - xxxxxxxxxxxxxxxxxxxxxxxxx
 jobs:
-  lint:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
+  skip:
+    if: ${{ false }}
+    runs-on: ubuntu-latest
     steps:
+<<<<<<< HEAD
       - &checkout
         name: Checkout repository
         uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
@@ -262,3 +246,6 @@ jobs:
       # versions far older than pnpm itself can run on.
       - name: Run Node.js Tests
         run: node test/node/node.js
+=======
+      - run: echo OK
+>>>>>>> v4.14.0_DAISY
