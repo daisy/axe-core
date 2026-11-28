@@ -150,8 +150,8 @@ function buildChromeLauncher({ headless = true, debugPort } = {}) {
   );
   builder.setChromeService(
     new ChromeService(chromedriverBin)
-      .loggingTo('/home/user/chromedriver.log')
-      .enableVerboseLogging()
+//      .loggingTo('/home/user/chromedriver.log')
+//      .enableVerboseLogging()
   );
 
   return new DirectSeleniumLauncher(builder);
