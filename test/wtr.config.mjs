@@ -136,7 +136,7 @@ function buildChromeLauncher({ headless = true, debugPort } = {}) {
     options.addArguments(`--remote-debugging-port=${debugPort}`);
   }
 
-  options.addArguments("--no-proxy-server");
+  options.addArguments('--no-proxy-server');
 
   const builder = new Builder().forBrowser('chrome').setChromeOptions(options);
 
