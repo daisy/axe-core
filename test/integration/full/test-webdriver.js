@@ -138,7 +138,8 @@ function buildWebDriver(browser) {
       '--headless',
       '--no-sandbox',
       '--disable-extensions',
-      '--disable-dev-shm-usage'
+      '--disable-dev-shm-usage',
+      '--no-proxy-server'
     ]);
 
     if (process.env.CHROME_BIN) {

@@ -20,7 +20,8 @@ const getWebdriver = () => {
     '--headless',
     '--no-sandbox',
     '--disable-dev-shm-usage',
-    '--disable-gpu'
+    '--disable-gpu',
+    '--no-proxy-server'
   );
 
   if (process.env.CHROME_BIN) {
