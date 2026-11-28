@@ -15,9 +15,9 @@ jobs:
     env:
       DISPLAY: :99
     steps:
-# https://github.com/actions/checkout/commits/v7.0.1
-# https://github.com/actions/checkout/commits/3d3c42e5aac5ba805825da76410c181273ba90b1
-# https://github.com/actions/checkout/compare/v7.0.1...3d3c42e5aac5ba805825da76410c181273ba90b1
+      # https://github.com/actions/checkout/commits/v7.0.1
+      # https://github.com/actions/checkout/commits/3d3c42e5aac5ba805825da76410c181273ba90b1
+      # https://github.com/actions/checkout/compare/v7.0.1...3d3c42e5aac5ba805825da76410c181273ba90b1
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - name: Install Deps
         uses: ./.github/actions/install-deps
