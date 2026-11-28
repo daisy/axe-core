@@ -1,10 +1,14 @@
 {
   "name": "axe-core",
+<<<<<<< Updated upstream
 <<<<<<< HEAD
   "version": "4.14.1",
 =======
   "version": "4.14.0-canary.1",
 >>>>>>> v4.14.0_DAISY
+=======
+  "version": "4.14.1-canary.1",
+>>>>>>> Stashed changes
   "deprecated": true,
   "contributors": [
     {

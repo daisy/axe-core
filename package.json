@@ -1,11 +1,15 @@
 {
   "name": "@daisy/axe-core-for-ace",
   "description": "Accessibility engine for automated Web UI testing",
+<<<<<<< Updated upstream
 <<<<<<< HEAD
   "version": "4.14.1",
 =======
   "version": "4.14.0-canary.1",
 >>>>>>> v4.14.0_DAISY
+=======
+  "version": "4.14.1-canary.1",
+>>>>>>> Stashed changes
   "license": "MPL-2.0",
   "packageManager": "pnpm@11.22.0",
   "engines": {
@@ -145,11 +149,15 @@
   },
   "devDependencies": {
     "@axe-core/webdriverjs": "^4.13.0",
+<<<<<<< Updated upstream
 <<<<<<< HEAD
     "@babel/core": "^7.20.12",
 =======
     "@babel/core": "^7.29.7",
 >>>>>>> v4.14.0_DAISY
+=======
+    "@babel/core": "^7.29.7",
+>>>>>>> Stashed changes
     "@babel/plugin-transform-object-rest-spread": "^7.29.7",
     "@babel/preset-env": "^7.29.7",
     "@babel/runtime-corejs3": "^7.29.7",
@@ -167,6 +175,7 @@
     "clean-jsdoc-theme": "^4.3.3",
     "clone": "^2.1.2",
     "colorjs.io": "0.7.1",
+<<<<<<< Updated upstream
 <<<<<<< HEAD
     "commit-and-tag-version": "^13.1.0",
     "conventional-commits-parser": "^7.1.4",
@@ -178,6 +187,12 @@
     "core-js": "^3.50.0",
     "core-js-pure": "^3.50.0",
 >>>>>>> v4.14.0_DAISY
+=======
+    "commit-and-tag-version": "^13.1.2",
+    "conventional-commits-parser": "^7.1.4",
+    "core-js": "^3.50.0",
+    "core-js-pure": "^3.50.0",
+>>>>>>> Stashed changes
     "css-selector-parser": "^1.4.1",
     "dotenv": "^16.6.1",
     "emoji-regex": "^11.0.0",

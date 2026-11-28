@@ -9,6 +9,7 @@ jobs:
     if: ${{ false }}
     runs-on: ubuntu-latest
     steps:
+<<<<<<< Updated upstream
 <<<<<<< HEAD
       - &checkout
         name: Checkout repository
@@ -249,3 +250,6 @@ jobs:
 =======
       - run: echo OK
 >>>>>>> v4.14.0_DAISY
+=======
+      - run: echo OK
+>>>>>>> Stashed changes
