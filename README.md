@@ -40,7 +40,7 @@ DEV: `HUSKY=0 HUSKY_SKIP_HOOKS=0 HUSKY_SKIP_INSTALL=0 sfw pnpm ci --frozen-lockf
 BEFORE git commit (automatic if `HUSKY=1`, via `lint-staged`):
 `node build/run-build.mjs configure ; pnpm run lint:mjs ; pnpm run lint:js; pnpm run fmt:md; pnpm run fmt:json; pnpm run fmt:ts; pnpm run fmt:js; pnpm run fmt:mjs; pnpm run fmt:html; pnpm run fmt:xhtml; pnpm run fmt:yml`
 
-`--ignore-scripts` must be used, but see PNPM workspace YAML `allowBuilds`:
+###### `--ignore-scripts` must be used, but see PNPM workspace YAML `allowBuilds`:
 aria-practices@0.0.0 prepare
 wcag-act-rules ALSO
 fsevents@2.3.2 install

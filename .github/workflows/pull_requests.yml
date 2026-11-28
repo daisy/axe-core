@@ -102,7 +102,7 @@ jobs:
       - run: npm --version
       - run: npm --global --ignore-scripts --foreground-scripts install sfw
       - run: sfw --version
-      - run: npm --global install pnpm@^11
+      - run: npm --global install pnpm@^12
       - run: pnpm --version
       - name: (P)NPM INSTALL
         #  ; (npm audit || echo OK) ; (npm outdated || echo OK) ; ((pnpm exec --no --offline -- taze --maturity-period 3 --fail-on-outdated --all --force --include-locked --concurrency 1 --loglevel debug --cwd . && pnpm exec --no --offline -- taze --maturity-period 3 major --fail-on-outdated --all --force --include-locked --concurrency 1 --loglevel debug --cwd .) || echo OK)
