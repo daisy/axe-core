@@ -144,9 +144,9 @@ function buildChromeLauncher({ headless = true, debugPort } = {}) {
   const chromedriver = require('chromedriver');
   const chromedriverBin = process.env.CHROMEDRIVER_BIN || chromedriver.path;
   console.log(
-    `CHROME DRIVER (get) === ${chromedriverBin} (${process.env.CHROMEDRIVER_BIN} --- ${chromedriver.path} --- ${process.env.CHROMEDRIVER_TEST_PATH} --- ${process.env.CHROME_BIN} --- ${process.env.CHROME_TEST_VERSION} --- ${process.env.CHROME_TEST_PATH} --- ${process.env.CHROMEWEBDRIVER}`
+    `CHROME DRIVER (get) ===3 ${chromedriverBin} (${process.env.CHROMEDRIVER_BIN} --- ${chromedriver.path} --- ${process.env.CHROMEDRIVER_TEST_PATH} --- ${process.env.CHROME_BIN} --- ${process.env.CHROME_TEST_VERSION} --- ${process.env.CHROME_TEST_PATH} --- ${process.env.CHROMEWEBDRIVER}`
   );
-  builder.setChromeService(new ChromeService(chromedriverBin));
+  builder.setChromeService(new ChromeService(chromedriverBin).loggingTo('/home/user/chromedriver.log').enableVerboseLogging());
 
   return new DirectSeleniumLauncher(builder);
 }

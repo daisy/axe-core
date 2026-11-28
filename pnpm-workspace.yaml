@@ -2,7 +2,7 @@
 #
 # Keys for the git-hosted test corpora must match the resolved tarball spec
 # exactly, so bumping either pin means updating it here too.
-allowBuilds:
+allowBuilds: ### For example: --allow-build=chromedriver
   '@pnpm/exe': true
   pnpm: true
   aria-practices@https://codeload.github.com/w3c/aria-practices/tar.gz/18c1a2fca626f7aeb33270e23ae9b18833e2164d: true
@@ -14,12 +14,12 @@ allowBuilds:
   wcag-act-rules@https://codeload.github.com/w3c/wcag-act-rules/tar.gz/222082a54d52874b3e73d470b9b58e83902afe3b: true
 patchedDependencies:
   colorjs.io@0.7.1: patches/colorjs.io@0.7.1.patch
-ignoreScripts: true
+#ignoreScripts: true ### --ignore-scripts is a global kill switch, which blocks the above allowBuilds !!
 blockExoticSubdeps: true
 minimumReleaseAge: 4320 # 3 days
 minimumReleaseAgeExclude:
-  - chromedriver@152.0.0
-  - taze@21.1.0
+  - chromedriver@158.0.1
+  - taze@21.3.0
 #minimumReleaseAge: 10080
 #minimumReleaseAgeExclude:
 #  - x

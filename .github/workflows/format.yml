@@ -9,31 +9,4 @@ jobs:
     if: ${{ false }}
     runs-on: ubuntu-latest
     steps:
-<<<<<<< Updated upstream
-<<<<<<< HEAD
-      - uses: actions/checkout@v7
-        with:
-          ref: ${{ github.event.pull_request.head.ref }}
-      # Must precede setup-node so its `cache: pnpm` can resolve the store path.
-      - uses: pnpm/action-setup@v6
-      - uses: actions/setup-node@v7
-        with:
-          node-version-file: .nvmrc
-          cache: 'pnpm'
-      - name: Install dependencies
-        run: pnpm ci
-      # Workflows are not allowed to edit workflows. As result, we need to prevent Prettier from formatting them.
-      - name: Prevent workflows from being formatted
-        run: echo ".github" >> .prettierignore && cat .prettierignore
-      - run: pnpm run fmt
-      # Prevent the prettierignore change from being committed.
-      - run: git checkout .prettierignore
-      - uses: stefanzweifel/git-auto-commit-action@d0b01107b5db882071f96de5dd4b54961ea93f4c # tag=v5
-        with:
-          commit_message: ':robot: Automated formatting fixes'
-=======
       - run: echo OK
->>>>>>> v4.14.0_DAISY
-=======
-      - run: echo OK
->>>>>>> Stashed changes

@@ -11,7 +11,7 @@ const chromedriverPath = process.env.CHROMEDRIVER_BIN || chromedriver.path;
 // process.env.CHROME_BIN ||
 // process.env.CHROME_TEST_PATH
 console.log(
-  `CHROME DRIVER (get) === ${chromedriverPath} (${process.env.CHROMEDRIVER_BIN} --- ${chromedriver.path} --- ${process.env.CHROMEDRIVER_TEST_PATH} --- ${process.env.CHROME_BIN} --- ${process.env.CHROME_TEST_VERSION} --- ${process.env.CHROME_TEST_PATH} --- ${process.env.CHROMEWEBDRIVER}`
+  `CHROME DRIVER (get) ===1 ${chromedriverPath} (${process.env.CHROMEDRIVER_BIN} --- ${chromedriver.path} --- ${process.env.CHROMEDRIVER_TEST_PATH} --- ${process.env.CHROME_BIN} --- ${process.env.CHROME_TEST_VERSION} --- ${process.env.CHROME_TEST_PATH} --- ${process.env.CHROMEWEBDRIVER}`
 );
 
 const getWebdriver = () => {

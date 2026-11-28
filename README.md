@@ -3,9 +3,9 @@ DEV: `HUSKY=0 HUSKY_SKIP_HOOKS=0 HUSKY_SKIP_INSTALL=0 sfw pnpm ci --frozen-lockf
 - `rm -rf $(pnpm store path)` (careful before running this, make sure `pnpm store path` returns the expected path!! ... i.e. not `~/` ;) )
 - `rm -rf /Users/admin/Library/pnpm/ && rm -rf .pnpm-home/ && rm -rf .pnpm-store/` in case of PNPM permission problems
 - Also: `pnpm store path && pnpm store prune && npm cache clear --force`
-- `rm -rf node_modules/ && rm -f package-lock.json && rm -f pnpm-lock.yaml && HUSKY=0 HUSKY_SKIP_HOOKS=0 HUSKY_SKIP_INSTALL=0 sfw pnpm install`
+- `rm -rf node_modules/ && rm -f package-lock.json && rm -f pnpm-lock.yaml && HUSKY=0 HUSKY_SKIP_HOOKS=0 HUSKY_SKIP_INSTALL=0 sfw pnpm install ; npm approve-scripts --allow-scripts-pending`
 - `HUSKY=0 HUSKY_SKIP_HOOKS=0 HUSKY_SKIP_INSTALL=0 pnpm run prepare`
-- `cd node_modules/chromedriver && pnpm run install && cd ../..`
+- ###`cd node_modules/chromedriver && pnpm run install && cd ../..`
 - `npm audit`
 - `npm outdated`
 - PNPM: `((pnpm exec taze --maturity-period 3 --fail-on-outdated --all --force --include-locked --concurrency 10 --loglevel debug --cwd . && pnpm exec taze --maturity-period 3 major --fail-on-outdated --all --force --include-locked --concurrency 10 --loglevel debug --cwd .) || echo OK)`
@@ -15,15 +15,20 @@ DEV: `HUSKY=0 HUSKY_SKIP_HOOKS=0 HUSKY_SKIP_INSTALL=0 sfw pnpm ci --frozen-lockf
 - `pnpx @puppeteer/browsers list`
 - `env NODE_DEBUG="puppeteer:browsers:*" pnpx @puppeteer/browsers install chrome@stable` ===> ./chrome/mac_arm-152.0.7977.42/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing
 - `pnpx @puppeteer/browsers list`
-- `export CHROME_BIN="/Users/admin/Desktop/ACE/axe-core/chrome/mac_arm-152.0.7977.42/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing"`
+- `export CHROME_BIN="/mnt/cow/workspace/v4.14.1_DAISY/chrome/linux_arm-158.0.8127.88/chrome-linux-arm64/chrome"`
+- ###`rm -rf ~/.browser-driver-manager && pnpm exec browser-driver-manager install chromedriver --verbose`
+- ###`export CHROME_BIN="/home/user/.browser-driver-manager/chrome/linux_arm-158.0.8127.88/chrome-linux64/chrome"`
+- `export CHROMEDRIVER_BIN="node_modules/chromedriver/bin/chromedriver"`
+- ###`cd "node_modules/chromedriver" && node install.js ; cd -`
+- ###`export CHROME_BIN="/Users/admin/Desktop/ACE/axe-core/chrome/mac_arm-152.0.7977.42/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing"`
+- ###`killall -9 "Google Chrome"`
+- ###`rm -rf "~/Library/Application Support/Google"`
+- `DEBUG=* WTR_BROWSER=chrome pnpm run test`
+- REBUILD + CHERRY-PICK TEST: `pnpm run build && pnpm run build:integration-tests && DEBUG=* WTR_BROWSER=chrome pnpm run test:unit 'tmp/integration-tests/landmark-unique/**/*.test.js'`
+- REBUILD + CHERRY-PICK TEST: `pnpm run build && pnpm run build:integration-tests && DEBUG=* WTR_BROWSER=chrome pnpm run test:unit 'tmp/integration-tests/pagebreak-label/**/*.test.js'`
 - `killall -9 "Google Chrome"`
 - `rm -rf "~/Library/Application Support/Google"`
-- `WTR_BROWSER=chrome pnpm run test`
-- REBUILD + CHERRY-PICK TEST: `pnpm run build && pnpm run build:integration-tests && WTR_BROWSER=chrome pnpm run test:unit 'tmp/integration-tests/landmark-unique/**/*.test.js'`
-- REBUILD + CHERRY-PICK TEST: `pnpm run build && pnpm run build:integration-tests && WTR_BROWSER=chrome pnpm run test:unit 'tmp/integration-tests/pagebreak-label/**/*.test.js'`
-- `killall -9 "Google Chrome"`
-- `rm -rf "~/Library/Application Support/Google"`
-- `WTR_BROWSER=chrome pnpm run test:integration:chrome` (CHERRY-PICK TEST by editing `globSync()` in `test-webdriver.js`)
+- `DEBUG=* WTR_BROWSER=chrome pnpm run test:integration:chrome` (CHERRY-PICK TEST by editing `globSync()` in `test-webdriver.js`)
 - `killall -9 "Google Chrome"`
 - `rm -rf "~/Library/Application Support/Google"`
 
@@ -125,13 +130,13 @@ Now insert calls at each point in your tests where a new piece of UI becomes vis
 ```js
 axe
   .run()
-  .then(results => {
+  .then((results) => {
     if (results.violations.length) {
-      throw new Error('Accessibility issues found');
+      throw new Error("Accessibility issues found");
     }
   })
-  .catch(err => {
-    console.error('Something bad happened:', err.message);
+  .catch((err) => {
+    console.error("Something bad happened:", err.message);
   });
 ```
 
@@ -194,24 +199,24 @@ Additionally, locale can be applied at runtime by passing a `locale` object to `
 ```js
 axe.configure({
   locale: {
-    lang: 'de',
+    lang: "de",
     rules: {
       accesskeys: {
-        help: 'Der Wert des accesskey-Attributes muss einzigartig sein.'
-      }
+        help: "Der Wert des accesskey-Attributes muss einzigartig sein.",
+      },
       // ...
     },
     checks: {
       abstractrole: {
-        fail: 'Abstrakte ARIA-Rollen dürfen nicht direkt verwendet werden.'
+        fail: "Abstrakte ARIA-Rollen dürfen nicht direkt verwendet werden.",
       },
-      'aria-errormessage': {
+      "aria-errormessage": {
         // Note: doT (https://github.com/olado/dot) templates are supported here.
-        fail: 'Der Wert der aria-errormessage ${data.values}` muss eine Technik verwenden, um die Message anzukündigen (z. B., aria-live, aria-describedby, role=alert, etc.).'
-      }
+        fail: "Der Wert der aria-errormessage ${data.values}` muss eine Technik verwenden, um die Message anzukündigen (z. B., aria-live, aria-describedby, role=alert, etc.).",
+      },
       // ...
-    }
-  }
+    },
+  },
 });
 ```
 
