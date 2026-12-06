@@ -1,3 +1,5 @@
+# axe-core (DAISY fork)
+
 ## Workflow
 
 1. `HUSKY=0 HUSKY_SKIP_HOOKS=0 HUSKY_SKIP_INSTALL=0 sfw pnpm ci --frozen-lockfile`
@@ -23,7 +25,12 @@
 2. edit `package.json`
 3. `rm -rf node_modules/ && rm -f pnpm-lock.yaml && HUSKY=0 HUSKY_SKIP_HOOKS=0 HUSKY_SKIP_INSTALL=0 sfw pnpm install ; npm approve-scripts --allow-scripts-pending`
 
-## Notes
+## Git
+
+1. `HUSKY=1 git commit -a -m "xxx"` (lint-staged)
+2. `node build/run-build.mjs configure ; pnpm run lint:mjs ; pnpm run lint:js; pnpm run fmt:md; pnpm run fmt:json; pnpm run fmt:ts; pnpm run fmt:js; pnpm run fmt:mjs; pnpm run fmt:html; pnpm run fmt:xhtml; pnpm run fmt:yml`
+
+## Messy Troubleshooting Notes
 
 HUSKY disable, otherwise `"prepare": "husky"` in `w3c/aria-practices` fails https://github.com/w3c/aria-practices/blob/84b921a0c6646d2ddabaa94d918e165a1093daeb/package.json#L27
 ===> ./chrome/mac_arm-152.0.7977.42/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing
@@ -34,15 +41,15 @@ HUSKY disable, otherwise `"prepare": "husky"` in `w3c/aria-practices` fails http
 - Also: `pnpm store path && pnpm store prune && npm cache clear --force`
 - `npm audit`
 - `npm outdated`
-- #### NPM: `((npm exec --no --offline -- taze --maturity-period 3 --fail-on-outdated --all --force --include-locked --concurrency 10 --loglevel debug --cwd . && npm exec --no --offline -- taze --maturity-period 3 major --fail-on-outdated --all --force --include-locked --concurrency 10 --loglevel debug --cwd .) || echo OK)`
-- ###`rm -rf ~/.browser-driver-manager && pnpm exec browser-driver-manager install chromedriver --verbose`
-- ###`export CHROME_BIN="$HOME/.browser-driver-manager/chrome/linux_arm-158.0.8127.88/chrome-linux64/chrome"`
-- ###`file "$HOME/.browser-driver-manager/chrome/linux_arm-158.0.8127.88/chrome-linux64/chrome"` ===> x64, not arm64 !!
+- /// NPM: `((npm exec --no --offline -- taze --maturity-period 3 --fail-on-outdated --all --force --include-locked --concurrency 10 --loglevel debug --cwd . && npm exec --no --offline -- taze --maturity-period 3 major --fail-on-outdated --all --force --include-locked --concurrency 10 --loglevel debug --cwd .) || echo OK)`
+- /// `rm -rf ~/.browser-driver-manager && pnpm exec browser-driver-manager install chromedriver --verbose`
+- /// `export CHROME_BIN="$HOME/.browser-driver-manager/chrome/linux_arm-158.0.8127.88/chrome-linux64/chrome"`
+- /// `file "$HOME/.browser-driver-manager/chrome/linux_arm-158.0.8127.88/chrome-linux64/chrome"` ===> x64, not arm64 !!
 -
-- ###`cd "node_modules/chromedriver" && node install.js ; cd -`
-- ###`export CHROME_BIN="/Users/admin/Desktop/ACE/axe-core/chrome/mac_arm-152.0.7977.42/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing"`
-- ###`killall -9 "Google Chrome"`
-- ###`rm -rf "~/Library/Application Support/Google"`
+- /// `cd "node_modules/chromedriver" && node install.js ; cd -`
+- /// `export CHROME_BIN="/Users/admin/Desktop/ACE/axe-core/chrome/mac_arm-152.0.7977.42/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing"`
+- /// `killall -9 "Google Chrome"`
+- /// `rm -rf "~/Library/Application Support/Google"`
 - REBUILD + CHERRY-PICK TEST: `pnpm run build && pnpm run build:integration-tests && DEBUG=* WTR_BROWSER=chrome pnpm run test:unit -- --files 'tmp/integration-tests/landmark-unique/**/*.test.js'`
 - REBUILD + CHERRY-PICK TEST: `pnpm run build && pnpm run build:integration-tests && DEBUG=* WTR_BROWSER=chrome pnpm run test:unit -- --files 'tmp/integration-tests/pagebreak-label/**/*.test.js'`
 - `killall -9 "Google Chrome"`
@@ -50,10 +57,7 @@ HUSKY disable, otherwise `"prepare": "husky"` in `w3c/aria-practices` fails http
 - `killall -9 "Google Chrome"`
 - `rm -rf "~/Library/Application Support/Google"`
 
-BEFORE git commit (automatic if `HUSKY=1`, via `lint-staged`):
-`node build/run-build.mjs configure ; pnpm run lint:mjs ; pnpm run lint:js; pnpm run fmt:md; pnpm run fmt:json; pnpm run fmt:ts; pnpm run fmt:js; pnpm run fmt:mjs; pnpm run fmt:html; pnpm run fmt:xhtml; pnpm run fmt:yml`
-
-###### `--ignore-scripts` must be used, but see PNPM workspace YAML `allowBuilds`:
+/// `--ignore-scripts` must be used, but see PNPM workspace YAML `allowBuilds`:
 
 aria-practices@0.0.0 prepare
 wcag-act-rules ALSO
@@ -101,6 +105,8 @@ CHROME_TEST_VERSION="145.0.7632.46"
 
 - Copy project from VM host to guest: `rsync -avC --exclude '.DS_Store' --exclude '.git/' --exclude 'node_modules/' --exclude '.flox/cache/' --exclude '.flox/run/' --exclude '.flox/log/' --exclude '.flox/lib/' ~/_/axe-core/ /users/admin/Desktop/axe-core/`
 - Copy project from VM guest to host: `rsync -avC --exclude '.DS_Store' --exclude '.git/' --exclude 'node_modules/' --exclude '.flox/cache/' --exclude '.flox/run/' --exclude '.flox/log/' --exclude '.flox/lib/' /users/admin/Desktop/axe-core/ ~/_/axe-core/`
+
+<hr><hr><hr>
 
 # axe-core
 
