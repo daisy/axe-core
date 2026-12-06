@@ -1,3 +1,113 @@
+# axe-core (DAISY fork)
+
+## Workflow
+
+1. `HUSKY=0 HUSKY_SKIP_HOOKS=0 HUSKY_SKIP_INSTALL=0 sfw pnpm ci --frozen-lockfile`
+2. `HUSKY=0 HUSKY_SKIP_HOOKS=0 HUSKY_SKIP_INSTALL=0 pnpm run prepare`
+3. `pnpm exec husky`
+4. `pnpm run build`
+5. `file node_modules/chromedriver/lib/chromedriver/chromedriver` (x64, not arm64 / aarch64, see https://github.com/giggio/node-chromedriver/issues/656 )
+6. `cd node_modules/chromedriver && sed -i "s/if (process.arch === 'arm64' || process/if (process.arch === 'arm64') { return 'linux-arm64'; } else if (process/g" install.js && node install.js ; cd -`
+7. `file node_modules/chromedriver/lib/chromedriver/chromedriver`
+8. `export CHROMEDRIVER_BIN="$PWD/node_modules/chromedriver/bin/chromedriver"`
+9. `file "$CHROMEDRIVER_BIN" && cat "$CHROMEDRIVER_BIN"`
+10. `pnpx @puppeteer/browsers list`
+11. `NODE_DEBUG="puppeteer:browsers:*" DEBUG=* pnpx @puppeteer/browsers install chrome@stable`
+12. `pnpx @puppeteer/browsers list`
+13. `export CHROME_BIN="$PWD/chrome/linux_arm-158.0.8127.107/chrome-linux-arm64/chrome"` (adapt version number to match above list)
+14. `file "$CHROME_BIN"`
+15. `DEBUG=* WTR_BROWSER=chrome pnpm run test` (CHERRY-PICK tests from `test/integration/rules/landmark-unique`: `pnpm run build:integration-tests && DEBUG=* WTR_BROWSER=chrome pnpm run test:unit -- --files 'tmp/integration-tests/landmark-unique/**/*.test.js'`)
+16. `DEBUG=* WTR_BROWSER=chrome pnpm run test:integration:chrome` (CHERRY-PICK tests from `test/integration/full/landmark-one-main`: `pnpm exec start-server-and-test 9876 "pnpm run integration -- browser=Chrome url='test/integration/full/landmark-one-main/**/*.{html,xhtml}'"` ... or alternatively by editing `globSync()` in `test/integration/full/test-webdriver.js`)
+
+## Package dependency updates
+
+1. `((pnpm exec taze --maturity-period 3 --fail-on-outdated --all --force --include-locked --concurrency 10 --loglevel debug --cwd . ; pnpm exec taze --maturity-period 3 major --fail-on-outdated --all --force --include-locked --concurrency 10 --loglevel debug --cwd .) || echo OK)`
+2. edit `package.json`
+3. `rm -rf node_modules/ && rm -f pnpm-lock.yaml && HUSKY=0 HUSKY_SKIP_HOOKS=0 HUSKY_SKIP_INSTALL=0 sfw pnpm install ; npm approve-scripts --allow-scripts-pending`
+
+## Git
+
+1. `HUSKY=1 git commit -a -m "xxx"` (lint-staged)
+2. `node build/run-build.mjs configure ; pnpm run lint:mjs ; pnpm run lint:js; pnpm run fmt:md; pnpm run fmt:json; pnpm run fmt:ts; pnpm run fmt:js; pnpm run fmt:mjs; pnpm run fmt:html; pnpm run fmt:xhtml; pnpm run fmt:yml`
+
+## Messy Troubleshooting Notes
+
+HUSKY disable, otherwise `"prepare": "husky"` in `w3c/aria-practices` fails https://github.com/w3c/aria-practices/blob/84b921a0c6646d2ddabaa94d918e165a1093daeb/package.json#L27
+===> ./chrome/mac_arm-152.0.7977.42/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing
+
+- `rm -rf $(pnpm store path)` (careful before running this, make sure `pnpm store path` returns the expected path!! ... i.e. not `~/` ;) )
+- `rm -rf ~/.cache/pnpm/`
+- `rm -rf /Users/admin/Library/pnpm/ && rm -rf .pnpm-home/ && rm -rf .pnpm-store/` in case of PNPM permission problems
+- Also: `pnpm store path && pnpm store prune && npm cache clear --force`
+- `npm audit`
+- `npm outdated`
+- /// NPM: `((npm exec --no --offline -- taze --maturity-period 3 --fail-on-outdated --all --force --include-locked --concurrency 10 --loglevel debug --cwd . && npm exec --no --offline -- taze --maturity-period 3 major --fail-on-outdated --all --force --include-locked --concurrency 10 --loglevel debug --cwd .) || echo OK)`
+- /// `rm -rf ~/.browser-driver-manager && pnpm exec browser-driver-manager install chromedriver --verbose`
+- /// `export CHROME_BIN="$HOME/.browser-driver-manager/chrome/linux_arm-158.0.8127.88/chrome-linux64/chrome"`
+- /// `file "$HOME/.browser-driver-manager/chrome/linux_arm-158.0.8127.88/chrome-linux64/chrome"` ===> x64, not arm64 !!
+-
+- /// `cd "node_modules/chromedriver" && node install.js ; cd -`
+- /// `export CHROME_BIN="/Users/admin/Desktop/ACE/axe-core/chrome/mac_arm-152.0.7977.42/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing"`
+- /// `killall -9 "Google Chrome"`
+- /// `rm -rf "~/Library/Application Support/Google"`
+- REBUILD + CHERRY-PICK TEST: `pnpm run build && pnpm run build:integration-tests && DEBUG=* WTR_BROWSER=chrome pnpm run test:unit -- --files 'tmp/integration-tests/landmark-unique/**/*.test.js'`
+- REBUILD + CHERRY-PICK TEST: `pnpm run build && pnpm run build:integration-tests && DEBUG=* WTR_BROWSER=chrome pnpm run test:unit -- --files 'tmp/integration-tests/pagebreak-label/**/*.test.js'`
+- `killall -9 "Google Chrome"`
+- `rm -rf "~/Library/Application Support/Google"`
+- `killall -9 "Google Chrome"`
+- `rm -rf "~/Library/Application Support/Google"`
+
+/// `--ignore-scripts` must be used, but see PNPM workspace YAML `allowBuilds`:
+
+aria-practices@0.0.0 prepare
+wcag-act-rules ALSO
+fsevents@2.3.2 install
+pre-commit@1.2.2 install
+spawn-sync@1.0.15 postinstall
+act-tools@1.0.0 postinstall
+act-tools@1.0.0 prebuild
+act-tools@1.0.0 build
+act-tools@1.0.0 prepare
+==> husky install!! (not skipped by `export HUSKY=0; export HUSKY_SKIP_HOOKS=0; export HUSKY_SKIP_INSTALL=0;` ???)
+https://github.com/act-rules/act-tools/blob/31ea4ae3553f1d4be885edf7568e8461b04a927a/package.json#L21C17-L21C22
+
+`npm cache clean --force` and/or `rm -f .git/hooks/pre-commit` might be necessary.
+
+// _ `cd node_modules && cd aria-practices && HUSKY=0 HUSKY_SKIP_HOOKS=0 HUSKY_SKIP_INSTALL=0 pnpm run prepare && cd ../..`
+// _ `cd node_modules && cd aria-practices && export HUSKY=0; export HUSKY_SKIP_HOOKS=0; export HUSKY_SKIP_INSTALL=0; pnpm run prepare ; cd ../..`
+
+NOT NEEDED:
+
+- `rm -rf ~/.browser-driver-manager && pnpm exec browser-driver-manager install chromedriver --verbose` ===> "Error: All providers failed for chromedriver 151.0.7922.77: DefaultProvider: The browser folder (~~/.browser-driver-manager/chromedriver/mac_arm-151.0.7922.77) exists but the executable (~~/.browser-driver-manager/chromedriver/mac_arm-151.0.7922.77/chromedriver-mac-arm64/chromedriver) is missing"
+- `rm -rf ~/.browser-driver-manager && pnpm exec browser-driver-manager install chrome --verbose` ==> stuck at `await installBrowser` in `node_modules/browser-driver-manager/src/browser-driver-manager.js` :(
+- `ls -als ~/.browser-driver-manager/` ===> 151.0.7922.77
+- `ls -alsR ~/.browser-driver-manager/`
+- MISSING??: `cat ~/.browser-driver-manager/.env`
+- MISSING??: `source ~/.browser-driver-manager/.env`
+- `env | grep -i CHROME`
+- `echo $CHROME_TEST_PATH`
+- `export CHROME_BIN="${CHROME_TEST_PATH}"`
+- `echo $CHROMEDRIVER_TEST_PATH`
+- `export CHROMEDRIVER_BIN="${CHROMEDRIVER_TEST_PATH}"`
+
+`~/.browser-driver-manager/.env`
+==>
+
+```
+CHROME_TEST_PATH="/Users/U/.browser-driver-manager/chrome/mac_arm-145.0.7632.46/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing"
+CHROMEDRIVER_TEST_PATH="/Users/U/.browser-driver-manager/chromedriver/mac_arm-145.0.7632.46/chromedriver-mac-arm64/chromedriver"
+CHROME_TEST_VERSION="145.0.7632.46"
+```
+
+- Default `PNPM_HOME` is `/Users/admin/Library/pnpm`. changing `PNPM_HOME` not advised (`export PNPM_HOME="/Users/admin/_/axe-core/.pnpm-home" && env | grep -i pnpm && pnpm store path`), best to just set `storeDir: "/Users/admin/_/axe-core/.pnpm-store"` in `pnpm-workspace.yaml` ... but unfortunately, but if `/Users/admin/_/` is a VirtioFS mount ==> "ERR_SQLITE_ERROR errcode: 522 disk I/O error" (PNPM store SQLite). Unfortunately `io.cache=unsafe` and `io.bus=virtiofsd` cannot be set on MacOS mounts, SQL after open DB connection could work: `PRAGMA mmap_size = 0;` or `PRAGMA journal_mode = TRUNCATE;` (or `DELETE`), or read-only mount (e.g. `tart run --dir=GUEST_FOLDER:/PATH/TO/HOST/FOLDER:ro VM_NAME`.
+- `sudo umount "/Volumes/My Shared Files"` + `mount_virtiofs com.apple.virtio-fs.automount "/Volumes/My Shared Files"` (or `mkdir -p ~/Desktop/mnt` for example)
+- `hdiutil create -size 100g -type SPARSE -fs APFS -volname "TartData" ~/Desktop/tart_shared.sparseimage` + `hdiutil attach -nomount ~/Desktop/tart_shared.sparseimage` + `diskutil list` + `diskutil unmountDisk /dev/diskXXX` + `tart run --disk /dev/diskXXX VM_NAME`
+
+- Copy project from VM host to guest: `rsync -avC --exclude '.DS_Store' --exclude '.git/' --exclude 'node_modules/' --exclude '.flox/cache/' --exclude '.flox/run/' --exclude '.flox/log/' --exclude '.flox/lib/' ~/_/axe-core/ /users/admin/Desktop/axe-core/`
+- Copy project from VM guest to host: `rsync -avC --exclude '.DS_Store' --exclude '.git/' --exclude 'node_modules/' --exclude '.flox/cache/' --exclude '.flox/run/' --exclude '.flox/log/' --exclude '.flox/lib/' /users/admin/Desktop/axe-core/ ~/_/axe-core/`
+
+<hr><hr><hr>
+
 # axe-core
 
 [![License](https://img.shields.io/npm/l/axe-core.svg?color=c41)](LICENSE)

@@ -136,14 +136,23 @@ function buildChromeLauncher({ headless = true, debugPort } = {}) {
     options.addArguments(`--remote-debugging-port=${debugPort}`);
   }
 
+  options.addArguments('--no-proxy-server');
+
   const builder = new Builder().forBrowser('chrome').setChromeOptions(options);
 
   // Use an explicit chromedriver path when provided via env; otherwise fall
   // back to the npm `chromedriver` package so Selenium Manager doesn't try
   // to download a mismatched version at runtime.
-  const chromedriverBin =
-    process.env.CHROMEDRIVER_BIN || require('chromedriver').path;
-  builder.setChromeService(new ChromeService(chromedriverBin));
+  const chromedriver = require('chromedriver');
+  const chromedriverBin = process.env.CHROMEDRIVER_BIN || chromedriver.path;
+  console.log(
+    `CHROME DRIVER (get) ===3 ${chromedriverBin} (${process.env.CHROMEDRIVER_BIN} --- ${chromedriver.path} --- ${process.env.CHROMEDRIVER_TEST_PATH} --- ${process.env.CHROME_BIN} --- ${process.env.CHROME_TEST_VERSION} --- ${process.env.CHROME_TEST_PATH} --- ${process.env.CHROMEWEBDRIVER}`
+  );
+  builder.setChromeService(
+    new ChromeService(chromedriverBin)
+    //      .loggingTo('/home/user/chromedriver.log')
+    //      .enableVerboseLogging()
+  );
 
   return new DirectSeleniumLauncher(builder);
 }
