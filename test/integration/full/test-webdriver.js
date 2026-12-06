@@ -171,11 +171,8 @@ function start(options) {
   // yes, really, and this isn't documented anywhere either.
   options.browser =
     options.browser === 'edge' ? 'MicrosoftEdge' : options.browser;
-
-  const testUrls = (
-    urlArgs.length
-      ? urlArgs
-      : globSync(
+    const testUrls = (
+          globSync(urlArgs.length ? urlArgs :
           [
             'test/integration/full/**/*.{html,xhtml}'
             // 'test/integration/full/pagebreak-label/**/*.{html,xhtml}'

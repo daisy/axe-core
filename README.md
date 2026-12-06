@@ -1,39 +1,52 @@
-DEV: `HUSKY=0 HUSKY_SKIP_HOOKS=0 HUSKY_SKIP_INSTALL=0 sfw pnpm ci --frozen-lockfile` (otherwise `"prepare": "husky"` in `w3c/aria-practices` fails https://github.com/w3c/aria-practices/blob/84b921a0c6646d2ddabaa94d918e165a1093daeb/package.json#L27 )
+## Workflow
+
+1. `HUSKY=0 HUSKY_SKIP_HOOKS=0 HUSKY_SKIP_INSTALL=0 sfw pnpm ci --frozen-lockfile`
+2. `HUSKY=0 HUSKY_SKIP_HOOKS=0 HUSKY_SKIP_INSTALL=0 pnpm run prepare`
+3. `pnpm exec husky`
+4. `pnpm run build`
+5. `file node_modules/chromedriver/lib/chromedriver/chromedriver` (x64, not arm64 / aarch64, see https://github.com/giggio/node-chromedriver/issues/656 )
+6. `cd node_modules/chromedriver && sed -i "s/if (process.arch === 'arm64' || process/if (process.arch === 'arm64') { return 'linux-arm64'; } else if (process/g" install.js && node install.js ; cd -`
+7. `file node_modules/chromedriver/lib/chromedriver/chromedriver`
+8. `export CHROMEDRIVER_BIN="$PWD/node_modules/chromedriver/bin/chromedriver"`
+9. `file "$CHROMEDRIVER_BIN" && cat "$CHROMEDRIVER_BIN"`
+10. `pnpx @puppeteer/browsers list`
+11. `NODE_DEBUG="puppeteer:browsers:*" DEBUG=* pnpx @puppeteer/browsers install chrome@stable`
+12. `pnpx @puppeteer/browsers list`
+13. `export CHROME_BIN="$PWD/chrome/linux_arm-158.0.8127.107/chrome-linux-arm64/chrome"` (adapt version number to match above list)
+14. `file "$CHROME_BIN"`
+15. `DEBUG=* WTR_BROWSER=chrome pnpm run test` (CHERRY-PICK tests from `test/integration/rules/landmark-unique`: `pnpm run build:integration-tests && DEBUG=* WTR_BROWSER=chrome pnpm run test:unit -- --files 'tmp/integration-tests/landmark-unique/**/*.test.js'`)
+16. `DEBUG=* WTR_BROWSER=chrome pnpm run test:integration:chrome` (CHERRY-PICK tests from `test/integration/full/landmark-one-main`: `pnpm exec start-server-and-test 9876 "pnpm run integration -- browser=Chrome url='test/integration/full/landmark-one-main/**/*.{html,xhtml}'"` ... or alternatively by editing `globSync()` in `test/integration/full/test-webdriver.js`)
+
+## Package dependency updates
+
+1. `((pnpm exec taze --maturity-period 3 --fail-on-outdated --all --force --include-locked --concurrency 10 --loglevel debug --cwd . ; pnpm exec taze --maturity-period 3 major --fail-on-outdated --all --force --include-locked --concurrency 10 --loglevel debug --cwd .) || echo OK)`
+2. edit `package.json`
+3. `rm -rf node_modules/ && rm -f pnpm-lock.yaml && HUSKY=0 HUSKY_SKIP_HOOKS=0 HUSKY_SKIP_INSTALL=0 sfw pnpm install ; npm approve-scripts --allow-scripts-pending`
+
+## Notes
+
+HUSKY disable, otherwise `"prepare": "husky"` in `w3c/aria-practices` fails https://github.com/w3c/aria-practices/blob/84b921a0c6646d2ddabaa94d918e165a1093daeb/package.json#L27
+===> ./chrome/mac_arm-152.0.7977.42/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing
 
 - `rm -rf $(pnpm store path)` (careful before running this, make sure `pnpm store path` returns the expected path!! ... i.e. not `~/` ;) )
 - `rm -rf ~/.cache/pnpm/`
 - `rm -rf /Users/admin/Library/pnpm/ && rm -rf .pnpm-home/ && rm -rf .pnpm-store/` in case of PNPM permission problems
 - Also: `pnpm store path && pnpm store prune && npm cache clear --force`
-- `rm -rf node_modules/ && rm -f package-lock.json && rm -f pnpm-lock.yaml && HUSKY=0 HUSKY_SKIP_HOOKS=0 HUSKY_SKIP_INSTALL=0 sfw pnpm install ; npm approve-scripts --allow-scripts-pending`
-- https://github.com/giggio/node-chromedriver/issues/656
-- `file node_modules/chromedriver/lib/chromedriver/chromedriver` ===> x64, not arm64 !!
-- `cd node_modules/chromedriver && sed -i "s/if (process.arch === 'arm64' || process/if (process.arch === 'arm64') { return 'linux-arm64'; } else if (process/g" install.js && node install.js ; cd -`
-- `file node_modules/chromedriver/lib/chromedriver/chromedriver` ===> arm64
-- `HUSKY=0 HUSKY_SKIP_HOOKS=0 HUSKY_SKIP_INSTALL=0 pnpm run prepare`
 - `npm audit`
 - `npm outdated`
-- PNPM: `((pnpm exec taze --maturity-period 3 --fail-on-outdated --all --force --include-locked --concurrency 10 --loglevel debug --cwd . && pnpm exec taze --maturity-period 3 major --fail-on-outdated --all --force --include-locked --concurrency 10 --loglevel debug --cwd .) || echo OK)`
 - #### NPM: `((npm exec --no --offline -- taze --maturity-period 3 --fail-on-outdated --all --force --include-locked --concurrency 10 --loglevel debug --cwd . && npm exec --no --offline -- taze --maturity-period 3 major --fail-on-outdated --all --force --include-locked --concurrency 10 --loglevel debug --cwd .) || echo OK)`
-- `pnpm run build`
-- `pnpm exec husky`
-- `pnpx @puppeteer/browsers list`
-- `NODE_DEBUG="puppeteer:browsers:*" DEBUG=* pnpx @puppeteer/browsers install chrome@stable` ===> ./chrome/mac_arm-152.0.7977.42/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing
-- `pnpx @puppeteer/browsers list`
-- `export CHROME_BIN="/mnt/cow/workspace/v4.14.1_DAISY/chrome/linux_arm-158.0.8127.88/chrome-linux-arm64/chrome"`
 - ###`rm -rf ~/.browser-driver-manager && pnpm exec browser-driver-manager install chromedriver --verbose`
-- ###`export CHROME_BIN="/home/user/.browser-driver-manager/chrome/linux_arm-158.0.8127.88/chrome-linux64/chrome"`
-- ###`file /home/user/.browser-driver-manager/chrome/linux_arm-158.0.8127.88/chrome-linux64/chrome` ===> x64, not arm64 !!
-- `export CHROMEDRIVER_BIN="node_modules/chromedriver/bin/chromedriver"`
+- ###`export CHROME_BIN="$HOME/.browser-driver-manager/chrome/linux_arm-158.0.8127.88/chrome-linux64/chrome"`
+- ###`file "$HOME/.browser-driver-manager/chrome/linux_arm-158.0.8127.88/chrome-linux64/chrome"` ===> x64, not arm64 !!
+-
 - ###`cd "node_modules/chromedriver" && node install.js ; cd -`
 - ###`export CHROME_BIN="/Users/admin/Desktop/ACE/axe-core/chrome/mac_arm-152.0.7977.42/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing"`
 - ###`killall -9 "Google Chrome"`
 - ###`rm -rf "~/Library/Application Support/Google"`
-- `DEBUG=* WTR_BROWSER=chrome pnpm run test`
-- REBUILD + CHERRY-PICK TEST: `pnpm run build && pnpm run build:integration-tests && DEBUG=* WTR_BROWSER=chrome pnpm run test:unit 'tmp/integration-tests/landmark-unique/**/*.test.js'`
-- REBUILD + CHERRY-PICK TEST: `pnpm run build && pnpm run build:integration-tests && DEBUG=* WTR_BROWSER=chrome pnpm run test:unit 'tmp/integration-tests/pagebreak-label/**/*.test.js'`
+- REBUILD + CHERRY-PICK TEST: `pnpm run build && pnpm run build:integration-tests && DEBUG=* WTR_BROWSER=chrome pnpm run test:unit -- --files 'tmp/integration-tests/landmark-unique/**/*.test.js'`
+- REBUILD + CHERRY-PICK TEST: `pnpm run build && pnpm run build:integration-tests && DEBUG=* WTR_BROWSER=chrome pnpm run test:unit -- --files 'tmp/integration-tests/pagebreak-label/**/*.test.js'`
 - `killall -9 "Google Chrome"`
 - `rm -rf "~/Library/Application Support/Google"`
-- `DEBUG=* WTR_BROWSER=chrome pnpm run test:integration:chrome` (CHERRY-PICK TEST by editing `globSync()` in `test-webdriver.js`)
 - `killall -9 "Google Chrome"`
 - `rm -rf "~/Library/Application Support/Google"`
 
@@ -41,6 +54,7 @@ BEFORE git commit (automatic if `HUSKY=1`, via `lint-staged`):
 `node build/run-build.mjs configure ; pnpm run lint:mjs ; pnpm run lint:js; pnpm run fmt:md; pnpm run fmt:json; pnpm run fmt:ts; pnpm run fmt:js; pnpm run fmt:mjs; pnpm run fmt:html; pnpm run fmt:xhtml; pnpm run fmt:yml`
 
 ###### `--ignore-scripts` must be used, but see PNPM workspace YAML `allowBuilds`:
+
 aria-practices@0.0.0 prepare
 wcag-act-rules ALSO
 fsevents@2.3.2 install
@@ -135,13 +149,13 @@ Now insert calls at each point in your tests where a new piece of UI becomes vis
 ```js
 axe
   .run()
-  .then(results => {
+  .then((results) => {
     if (results.violations.length) {
-      throw new Error('Accessibility issues found');
+      throw new Error("Accessibility issues found");
     }
   })
-  .catch(err => {
-    console.error('Something bad happened:', err.message);
+  .catch((err) => {
+    console.error("Something bad happened:", err.message);
   });
 ```
 
@@ -204,24 +218,24 @@ Additionally, locale can be applied at runtime by passing a `locale` object to `
 ```js
 axe.configure({
   locale: {
-    lang: 'de',
+    lang: "de",
     rules: {
       accesskeys: {
-        help: 'Der Wert des accesskey-Attributes muss einzigartig sein.'
-      }
+        help: "Der Wert des accesskey-Attributes muss einzigartig sein.",
+      },
       // ...
     },
     checks: {
       abstractrole: {
-        fail: 'Abstrakte ARIA-Rollen dürfen nicht direkt verwendet werden.'
+        fail: "Abstrakte ARIA-Rollen dürfen nicht direkt verwendet werden.",
       },
-      'aria-errormessage': {
+      "aria-errormessage": {
         // Note: doT (https://github.com/olado/dot) templates are supported here.
-        fail: 'Der Wert der aria-errormessage ${data.values}` muss eine Technik verwenden, um die Message anzukündigen (z. B., aria-live, aria-describedby, role=alert, etc.).'
-      }
+        fail: "Der Wert der aria-errormessage ${data.values}` muss eine Technik verwenden, um die Message anzukündigen (z. B., aria-live, aria-describedby, role=alert, etc.).",
+      },
       // ...
-    }
-  }
+    },
+  },
 });
 ```
 
