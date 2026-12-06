@@ -171,27 +171,27 @@ function start(options) {
   // yes, really, and this isn't documented anywhere either.
   options.browser =
     options.browser === 'edge' ? 'MicrosoftEdge' : options.browser;
-    const testUrls = (
-          globSync(urlArgs.length ? urlArgs :
-          [
-            'test/integration/full/**/*.{html,xhtml}'
-            // 'test/integration/full/pagebreak-label/**/*.{html,xhtml}'
-            // 'test/integration/full/landmark-one-main/**/*.{html,xhtml}'
-            // 'test/integration/full/no-autoplay-audio/**/*.{html,xhtml}'
-            // 'test/integration/full/contrast/**/*.{html,xhtml}'
-            // 'test/integration/full/patch/**/*.{html,xhtml}'
-            // 'test/integration/full/landmark-one-main/**/*.{html,xhtml}'
-            // 'test/integration/rules/color-contrast-enhanced/**/*.{html,xhtml}'
-            // 'test/integration/full/**/*__.xhtml',
-            // 'test/integration/full/**/*.html',
-          ],
-          {
-            ignore: [
-              '**/frames/**/*.{html,xhtml}'
-              // '**/no-autoplay-audio/*.{html,xhtml}'
-            ]
-          }
-        )
+  const testUrls = globSync(
+    urlArgs.length
+      ? urlArgs
+      : [
+          'test/integration/full/**/*.{html,xhtml}'
+          // 'test/integration/full/pagebreak-label/**/*.{html,xhtml}'
+          // 'test/integration/full/landmark-one-main/**/*.{html,xhtml}'
+          // 'test/integration/full/no-autoplay-audio/**/*.{html,xhtml}'
+          // 'test/integration/full/contrast/**/*.{html,xhtml}'
+          // 'test/integration/full/patch/**/*.{html,xhtml}'
+          // 'test/integration/full/landmark-one-main/**/*.{html,xhtml}'
+          // 'test/integration/rules/color-contrast-enhanced/**/*.{html,xhtml}'
+          // 'test/integration/full/**/*__.xhtml',
+          // 'test/integration/full/**/*.html',
+        ],
+    {
+      ignore: [
+        '**/frames/**/*.{html,xhtml}'
+        // '**/no-autoplay-audio/*.{html,xhtml}'
+      ]
+    }
   ).map(url => {
     return `http://localhost:9876/${url.replace(/^\//, '')}`;
   });
