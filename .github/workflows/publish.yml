@@ -3,9 +3,9 @@
 # https://docs.npmjs.com/staged-publishing
 #
 
-#GIT_COMMITTER_DATE="$(git show v4.13.0_DAISY --format=%aD | head -1)" git tag -a "v4.13.0-canary.1" v4.13.0_DAISY -m "release tag v4.13.0-canary.1" && git push --tags origin v4.13.0_DAISY && git --no-pager tag --list --format='%(refname)   %(taggerdate)'
+#GIT_COMMITTER_DATE="$(git show v4.14.1_DAISY --format=%aD | head -1)" git tag -a "v4.14.1-canary.1" v4.14.1_DAISY -m "release tag v4.14.1-canary.1" && git push --tags origin v4.14.1_DAISY && git --no-pager tag --list --format='%(refname)   %(taggerdate)'
 
-#git tag -d v4.13.0-canary.1 && git push origin :refs/tags/v4.13.0-canary.1
+#git tag -d v4.14.1-canary.1 && git push origin :refs/tags/v4.14.1-canary.1
 
 name: Publish Package
 
@@ -15,7 +15,7 @@ name: Publish Package
 
 on:
   push:
-    #branches: [v4.13.0_DAISY]
+    #branches: [v4.14.1_DAISY]
     tags:
       # https://github.com/daisy/axe-core/settings/rules
       - 'v*' # excludes slash /

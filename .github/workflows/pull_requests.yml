@@ -2,11 +2,11 @@ name: Build and Test (PR)
 
 on:
   # push:
-  #   branches: [v4.13.0_DAISY]
+  #   branches: [v4.14.1_DAISY]
   #   tags-ignore:
   #     - '*'
   pull_request:
-    branches: [v4.13.0_DAISY]
+    branches: [v4.14.1_DAISY]
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -67,7 +67,7 @@ jobs:
       && (needs.approval_job.result == 'success' || needs.approval_job.result == 'skipped')
       && !contains(github.event.head_commit.message, 'skip ci') && !contains(github.event.head_commit.message, 'skip cd')
       && github.repository_owner == 'daisy' && github.repository == 'daisy/axe-core'
-      && github.event_name == 'pull_request' && github.base_ref == 'v4.13.0_DAISY'
+      && github.event_name == 'pull_request' && github.base_ref == 'v4.14.1_DAISY'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     env:
